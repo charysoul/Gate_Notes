@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Library</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="config.js"></script>
+  <script src="assets/protect.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="title">PDF Library</h1>
+      <p id="subtitle"></p>
+    </header>
+
+    <input id="search" class="search" type="search" placeholder="Search documents…" autocomplete="off">
+    <div id="list" class="list"><div class="empty">Loading…</div></div>
+
+    <footer>Documents on this site are view-only.</footer>
+  </div>
+
+<script>
+(function () {
+  const S = window.SITE || {};
+  document.getElementById("title").textContent = S.title || "PDF Library";
+  document.getElementById("subtitle").textContent = S.subtitle || "";
+  document.title = S.title || "PDF Library";
+
+  // Work out owner/repo from the GitHub Pages address: owner.github.io/repo/
+  function detectRepo() {
+    if (S.owner && S.repo) return { owner: S.owner, repo: S.repo };
+    const host = location.hostname;
+    if (!host.endsWith(".github.io")) return null;
+    const owner = host.replace(".github.io", "");
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    const repo = first && !first.endsWith(".html") ? first : host;
+    return { owner, repo };
+  }
+
+  const pretty = (f) => f.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+  const size = (b) => !b ? "" : b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+
+  async function loadFiles() {
+    const r = detectRepo();
+    if (r) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/pdfs`);
+        if (res.ok) {
+          const items = await res.json();
+          return items.filter(i => i.type === "file" && /\.pdf$/i.test(i.name))
+                      .map(i => ({ name: i.name, size: i.size }));
+        }
+      } catch (e) { /* fall through */ }
+    }
+    // Fallback: a hand-written list in pdfs.json, e.g. ["notes.pdf", "report.pdf"]
+    try {
+      const res = await fetch("pdfs.json", { cache: "no-store" });
+      if (res.ok) return (await res.json()).map(n => (typeof n === "string" ? { name: n } : n));
+    } catch (e) {}
+    return [];
+  }
+
+  let all = [];
+  const list = document.getElementById("list");
+
+  function render(q) {
+    const f = all.filter(x => pretty(x.name).toLowerCase().includes((q || "").toLowerCase()));
+    if (!all.length) {
+      list.innerHTML = '<div class="empty">No PDFs yet.<br>Upload a PDF into the <b>pdfs</b> folder of the repository and refresh.</div>';
+      return;
+    }
+    if (!f.length) { list.innerHTML = '<div class="empty">No matching documents.</div>'; return; }
+    list.innerHTML = "";
+    f.sort((a, b) => a.name.localeCompare(b.name)).forEach(x => {
+      const a = document.createElement("a");
+      a.className = "item";
+      a.href = "viewer.html?doc=" + encodeURIComponent(x.name);
+      a.innerHTML = '<div class="icon">PDF</div><div><div class="name"></div><div class="meta"></div></div>';
+      a.querySelector(".name").textContent = pretty(x.name);
+      a.querySelector(".meta").textContent = size(x.size) || "Tap to view";
+      list.appendChild(a);
+    });
+  }
+
+  loadFiles().then(files => { all = files; render(""); });
+  document.getElementById("search").addEventListener("input", e => render(e.target.value));
+})();
+</script>
+</body>
+</html>

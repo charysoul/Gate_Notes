@@ -1,0 +1,72 @@
+:root {
+  --bg: #f4f2ee; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70;
+  --line: #e3e0da; --accent: #2f5d8a; --bar: #1f2430;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--ink);
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+img, canvas { -webkit-user-drag: none; user-drag: none; pointer-events: auto; }
+
+/* ---------- Library page ---------- */
+.wrap { max-width: 880px; margin: 0 auto; padding: 40px 20px 60px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
+header p { margin: 6px 0 0; color: var(--muted); }
+.search {
+  width: 100%; margin: 28px 0 18px; padding: 12px 14px; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+  -webkit-user-select: text; user-select: text;
+}
+.list { display: grid; gap: 10px; }
+.item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  color: inherit; text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.item:hover { border-color: var(--accent); transform: translateY(-1px); }
+.icon {
+  flex: none; width: 40px; height: 48px; border-radius: 6px; background: #c8432f;
+  color: #fff; font: 700 11px/48px system-ui; text-align: center;
+}
+.item .name { font-weight: 600; word-break: break-word; }
+.item .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.empty { color: var(--muted); padding: 30px 0; text-align: center; line-height: 1.6; }
+footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align: center; }
+
+/* ---------- Viewer page ---------- */
+.viewer { background: #3a3f4b; min-height: 100vh; }
+.bar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: var(--bar); color: #fff;
+}
+.bar a, .bar button {
+  color: #fff; background: rgba(255,255,255,.1); border: 0; border-radius: 8px;
+  padding: 7px 12px; font-size: 14px; text-decoration: none; cursor: pointer;
+}
+.bar button:hover, .bar a:hover { background: rgba(255,255,255,.2); }
+.bar .title { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .pages { font-size: 13px; opacity: .8; white-space: nowrap; }
+.pages-wrap { display: flex; flex-direction: column; align-items: safe center; overflow-x: auto; gap: 14px; padding: 18px 10px 40px; }
+.page {
+  position: relative; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.35);
+  flex: none;
+}
+.page canvas { display: block; width: 100%; height: auto; }
+.page .wm {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.page .wm span {
+  transform: rotate(-30deg); font-size: clamp(18px, 5vw, 48px); font-weight: 700;
+  color: rgba(0,0,0,.08); white-space: nowrap;
+}
+.shield { position: absolute; inset: 0; } /* sits above the canvas so long-press hits nothing saveable */
+.status { color: #fff; text-align: center; padding: 60px 20px; opacity: .85; }
+
+/* Print blocked */
+@media print { body { display: none !important; } }
+body.no-print > * { display: none !important; }

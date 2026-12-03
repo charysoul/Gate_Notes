@@ -27,7 +27,7 @@
   const S = window.SITE || {};
   let who = "";
   try { const t = localStorage.getItem("pdflib_auth") || sessionStorage.getItem("pdflib_auth") || ""; who = t.split(":")[0]; } catch (e) {}
-  const wmText = who ? "Screenshot by " + who : (S.watermark || "");
+  const wmText = who ? "Viewing by " + who : (S.watermark || "");
   const params = new URLSearchParams(location.search);
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");

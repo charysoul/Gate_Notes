@@ -11,7 +11,7 @@
 </head>
 <body class="viewer">
   <div class="bar">
-    <a href="./">← Back</a>
+    <a href="./" id="back">← Back</a>
     <div class="title" id="docTitle">Loading…</div>
     <span class="pages" id="pageInfo"></span>
     <button id="zoomOut" aria-label="Zoom out">−</button>
@@ -27,14 +27,16 @@
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");
 
-  // Only allow plain file names from the pdfs/ folder
-  if (!doc || !/^[^\/\\]+\.pdf$/i.test(doc)) {
+  // Only allow .pdf paths inside the pdfs/ folder (sub-folders are fine, ".." is not)
+  const segs = (doc || "").split("/");
+  if (!doc || !/\.pdf$/i.test(doc) || segs.some(x => !x || x === "." || x === ".." || /\\/.test(x))) {
     wrap.innerHTML = '<div class="status">No document selected.</div>';
     document.getElementById("docTitle").textContent = "";
     return;
   }
 
-  const name = doc.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+  const name = segs[segs.length - 1].replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+  if (segs.length > 1) document.getElementById("back").href = "./?dir=" + encodeURIComponent(segs.slice(0, -1).join("/"));
   document.getElementById("docTitle").textContent = name;
   document.title = name;
 
@@ -44,7 +46,7 @@
   let pdf;
   try {
     // Load as raw bytes so the browser never opens its own PDF viewer (which has a download button)
-    const res = await fetch("pdfs/" + encodeURIComponent(doc));
+    const res = await fetch("pdfs/" + segs.map(encodeURIComponent).join("/"));
     if (!res.ok) throw new Error("not found");
     const data = new Uint8Array(await res.arrayBuffer());
     pdf = await pdfjsLib.getDocument({ data }).promise;

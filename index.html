@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PDF Library</title>
   <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .crumbs { margin: 22px 0 0; font-size: 14px; color: var(--muted); }
+    .crumbs a { color: var(--accent); text-decoration: none; }
+    .crumbs a:hover { text-decoration: underline; }
+    .crumbs .sep { margin: 0 6px; }
+    .folder-icon { flex: none; width: 40px; height: 48px; display: grid; place-items: center; font-size: 30px; }
+    .item .path { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  </style>
   <script src="config.js"></script>
   <script src="assets/protect.js"></script>
 </head>
@@ -15,7 +23,8 @@
       <p id="subtitle"></p>
     </header>
 
-    <input id="search" class="search" type="search" placeholder="Search documents…" autocomplete="off">
+    <div class="crumbs" id="crumbs"></div>
+    <input id="search" class="search" type="search" placeholder="Search documents…" autocomplete="off" style="margin-top:14px">
     <div id="list" class="list"><div class="empty">Loading…</div></div>
 
     <footer>Documents on this site are view-only.</footer>
@@ -28,7 +37,10 @@
   document.getElementById("subtitle").textContent = S.subtitle || "";
   document.title = S.title || "PDF Library";
 
-  // Work out owner/repo from the GitHub Pages address: owner.github.io/repo/
+  const params = new URLSearchParams(location.search);
+  // current folder, relative to pdfs/ (e.g. "Maths/Semester 1"), "" = top
+  let dir = (params.get("dir") || "").split("/").filter(s => s && s !== "." && s !== "..").join("/");
+
   function detectRepo() {
     if (S.owner && S.repo) return { owner: S.owner, repo: S.repo };
     const host = location.hostname;
@@ -41,51 +53,116 @@
 
   const pretty = (f) => f.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
   const size = (b) => !b ? "" : b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+  const enc = (p) => p.split("/").map(encodeURIComponent).join("/");
 
+  // Returns [{path:"Sub/file.pdf", size}] — path is relative to pdfs/
   async function loadFiles() {
     const r = detectRepo();
     if (r) {
       try {
-        const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/pdfs`);
+        const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/git/trees/HEAD?recursive=1`);
         if (res.ok) {
-          const items = await res.json();
-          return items.filter(i => i.type === "file" && /\.pdf$/i.test(i.name))
-                      .map(i => ({ name: i.name, size: i.size }));
+          const data = await res.json();
+          return data.tree
+            .filter(i => i.type === "blob" && i.path.startsWith("pdfs/") && /\.pdf$/i.test(i.path))
+            .map(i => ({ path: i.path.slice(5), size: i.size }));
         }
       } catch (e) { /* fall through */ }
     }
-    // Fallback: a hand-written list in pdfs.json, e.g. ["notes.pdf", "report.pdf"]
+    // Fallback: hand-written list in pdfs.json, e.g. ["a.pdf", "Maths/b.pdf"]
     try {
       const res = await fetch("pdfs.json", { cache: "no-store" });
-      if (res.ok) return (await res.json()).map(n => (typeof n === "string" ? { name: n } : n));
+      if (res.ok) return (await res.json()).map(n => (typeof n === "string" ? { path: n } : n));
     } catch (e) {}
     return [];
   }
 
   let all = [];
   const list = document.getElementById("list");
+  const crumbs = document.getElementById("crumbs");
 
-  function render(q) {
-    const f = all.filter(x => pretty(x.name).toLowerCase().includes((q || "").toLowerCase()));
+  function link(d) { return d ? "?dir=" + encodeURIComponent(d) : "./"; }
+
+  function renderCrumbs() {
+    crumbs.innerHTML = "";
+    const home = document.createElement("a");
+    home.href = link(""); home.textContent = "Home";
+    crumbs.appendChild(home);
+    let acc = "";
+    dir.split("/").filter(Boolean).forEach((seg, i, arr) => {
+      acc += (acc ? "/" : "") + seg;
+      const sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "›";
+      crumbs.appendChild(sep);
+      if (i === arr.length - 1) {
+        const b = document.createElement("b"); b.textContent = seg.replace(/[_-]+/g, " "); crumbs.appendChild(b);
+      } else {
+        const a = document.createElement("a"); a.href = link(acc); a.textContent = seg.replace(/[_-]+/g, " "); crumbs.appendChild(a);
+      }
+    });
+  }
+
+  function addItem(href, iconHTML, name, meta, extra) {
+    const a = document.createElement("a");
+    a.className = "item"; a.href = href;
+    a.innerHTML = iconHTML + '<div><div class="name"></div><div class="meta"></div></div>';
+    a.querySelector(".name").textContent = name;
+    a.querySelector(".meta").textContent = meta;
+    if (extra) {
+      const p = document.createElement("div"); p.className = "path"; p.textContent = extra;
+      a.querySelector(".meta").after(p);
+    }
+    list.appendChild(a);
+  }
+
+  function render() {
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    renderCrumbs();
+    list.innerHTML = "";
+
     if (!all.length) {
       list.innerHTML = '<div class="empty">No PDFs yet.<br>Upload a PDF into the <b>pdfs</b> folder of the repository and refresh.</div>';
       return;
     }
-    if (!f.length) { list.innerHTML = '<div class="empty">No matching documents.</div>'; return; }
-    list.innerHTML = "";
-    f.sort((a, b) => a.name.localeCompare(b.name)).forEach(x => {
-      const a = document.createElement("a");
-      a.className = "item";
-      a.href = "viewer.html?doc=" + encodeURIComponent(x.name);
-      a.innerHTML = '<div class="icon">PDF</div><div><div class="name"></div><div class="meta"></div></div>';
-      a.querySelector(".name").textContent = pretty(x.name);
-      a.querySelector(".meta").textContent = size(x.size) || "Tap to view";
-      list.appendChild(a);
+
+    // Searching looks through every folder
+    if (q) {
+      const hits = all.filter(f => pretty(f.path).toLowerCase().includes(q));
+      if (!hits.length) { list.innerHTML = '<div class="empty">No matching documents.</div>'; return; }
+      hits.sort((a, b) => a.path.localeCompare(b.path)).forEach(f => {
+        const parts = f.path.split("/");
+        addItem("viewer.html?doc=" + encodeURIComponent(f.path), '<div class="icon">PDF</div>',
+          pretty(parts[parts.length - 1]), size(f.size) || "Tap to view",
+          parts.length > 1 ? parts.slice(0, -1).join(" › ") : "");
+      });
+      return;
+    }
+
+    const prefix = dir ? dir + "/" : "";
+    const inHere = all.filter(f => f.path.startsWith(prefix));
+    const folders = new Map(); // name -> count
+    const files = [];
+    inHere.forEach(f => {
+      const rest = f.path.slice(prefix.length);
+      const i = rest.indexOf("/");
+      if (i === -1) files.push(f);
+      else { const n = rest.slice(0, i); folders.set(n, (folders.get(n) || 0) + 1); }
+    });
+
+    if (!folders.size && !files.length) { list.innerHTML = '<div class="empty">This folder is empty.</div>'; return; }
+
+    [...folders.keys()].sort((a, b) => a.localeCompare(b)).forEach(n => {
+      const c = folders.get(n);
+      addItem(link(prefix + n), '<div class="folder-icon">📁</div>', n.replace(/[_-]+/g, " "),
+        c + (c === 1 ? " document" : " documents"));
+    });
+    files.sort((a, b) => a.path.localeCompare(b.path)).forEach(f => {
+      addItem("viewer.html?doc=" + encodeURIComponent(f.path), '<div class="icon">PDF</div>',
+        pretty(f.path.slice(prefix.length)), size(f.size) || "Tap to view");
     });
   }
 
-  loadFiles().then(files => { all = files; render(""); });
-  document.getElementById("search").addEventListener("input", e => render(e.target.value));
+  loadFiles().then(files => { all = files; render(); });
+  document.getElementById("search").addEventListener("input", render);
 })();
 </script>
 </body>

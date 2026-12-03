@@ -25,6 +25,9 @@
 (async function () {
   await window.authReady;
   const S = window.SITE || {};
+  let who = "";
+  try { const t = localStorage.getItem("pdflib_auth") || sessionStorage.getItem("pdflib_auth") || ""; who = t.split(":")[0]; } catch (e) {}
+  const wmText = who ? "Screenshot by " + who : (S.watermark || "");
   const params = new URLSearchParams(location.search);
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");
@@ -75,9 +78,9 @@
     div.dataset.n = i;
     div.style.aspectRatio = vp1.width + " / " + vp1.height;
     div.innerHTML = '<canvas></canvas>' +
-      (S.watermark ? '<div class="wm"><span></span></div>' : "") +
+      (wmText ? '<div class="wm"><span></span></div>' : "") +
       '<div class="shield"></div>';
-    if (S.watermark) div.querySelector(".wm span").textContent = S.watermark;
+    if (wmText) div.querySelector(".wm span").textContent = wmText;
     wrap.appendChild(div);
     holders.push(div);
   }

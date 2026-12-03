@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a login</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:520px;margin:30px auto;padding:0 16px;color:#1d1d1f}
+input,button,textarea{font-size:16px;padding:11px;width:100%;box-sizing:border-box;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#2f5d8a;color:#fff;border:0;cursor:pointer}
+textarea{height:90px;font-family:monospace;font-size:13px}
+small{color:#666}
+</style></head><body>
+<h2>Make a login line</h2>
+<p><small>Type a username and password. Copy the line it gives you into <b>config.js</b> inside <code>users: { ... }</code>. Nothing is sent anywhere; it runs in your browser.</small></p>
+<input id="u" placeholder="Username" autocapitalize="none">
+<input id="p" placeholder="Password">
+<button id="go">Make line</button>
+<textarea id="out" readonly placeholder="Result appears here"></textarea>
+<p><small>Several people? Make one line each, separated by commas.</small></p>
+<script>
+document.getElementById("go").onclick = async () => {
+  const u = document.getElementById("u").value.trim().toLowerCase();
+  const p = document.getElementById("p").value;
+  if (!u || !p) return;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(u + ":" + p));
+  const h = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  document.getElementById("out").value = `"${u}": "${h}",`;
+};
+</script></body></html>

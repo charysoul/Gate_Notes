@@ -15,6 +15,7 @@
   </style>
   <script src="config.js"></script>
   <script src="assets/protect.js"></script>
+  <script src="assets/auth.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -161,7 +162,7 @@
     });
   }
 
-  loadFiles().then(files => { all = files; render(); });
+  window.authReady.then(loadFiles).then(files => { all = files; render(); });
   document.getElementById("search").addEventListener("input", render);
 })();
 </script>

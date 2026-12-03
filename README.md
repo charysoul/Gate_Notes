@@ -27,6 +27,22 @@ Tip: the file name becomes the title (`Climate_Notes_Week3.pdf` → "Climate Not
 Edit `config.js` to change the site title, subtitle, or add a watermark
 (faint diagonal text such as your name over every page).
 
+## Folders
+
+Put PDFs inside sub-folders of `pdfs` (e.g. `pdfs/Architecture/Planning.pdf`). The site shows them
+as clickable folders. A folder only appears once it holds at least one PDF.
+
+## Login (optional)
+
+1. Open `https://YOUR-USERNAME.github.io/REPO/hash.html`, type a username and password, tap **Make line**.
+2. In the repo, open `config.js`, click the pencil, and paste the line inside `users: { ... }`.
+   For several people, paste one line each. Commit.
+3. Visitors now see a sign-in page first. To remove someone, delete their line.
+Leave `users: {}` empty to have no login.
+
+The login stops casual visitors only: the PDF files are still public to anyone who knows the
+direct file link or opens the repo. Use Google Drive sharing or a service like Supabase for real privacy.
+
 ## What "can't download" really means
 
 The viewer draws each page as an image, so visitors get no download/print/save button,

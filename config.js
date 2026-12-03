@@ -6,7 +6,8 @@ window.SITE = {
 
   // Logins. Leave empty {} for no login. Make each line with hash.html (see README).
   // Example:  users: { "akash": "9f86d0818...", "friend1": "a1b2c3..." }
-  users: {"akash": "3fe4c8ffd1a142ae6344eefa71611308f57e62f410ee391de2b24ab9176bea48", "kunal": "704b7afecd98eca9f38e4ddaee0b139cf5731d72b0720b2a9ed4d6cacb349b3a",},
+  users: {"akash": "3fe4c8ffd1a142ae6344eefa71611308f57e62f410ee391de2b24ab9176bea48",
+          "kunal": "704b7afecd98eca9f38e4ddaee0b139cf5731d72b0720b2a9ed4d6cacb349b3a",},
 
   // Leave blank: the site works these out from its GitHub Pages address.
   // Fill in only if you use a custom domain.

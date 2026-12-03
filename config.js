@@ -6,8 +6,8 @@ window.SITE = {
 
   // Logins. Leave empty {} for no login. Make each line with hash.html (see README).
   // Example:  users: { "akash": "9f86d0818...", "friend1": "a1b2c3..." }
-  users: {"akash": "3fe4c8ffd1a142ae6344eefa71611308f57e62f410ee391de2b24ab9176bea48",
-          "kunal": "704b7afecd98eca9f38e4ddaee0b139cf5731d72b0720b2a9ed4d6cacb349b3a",
+  users: {"akash": "fd586c4df5cbf37c01969867cf2be1423df6ecdea712be69e7e33ba4cf1db70e",,
+          "kunal": "11a6329c13d4e2c09a156ae060d44c54137a35f9caa3a630c9a78862005cf82e",
          "sonal": "7f59cc58aafaed5305eda1c155416caabf1fba7ac9e6b0399134c56658c2464f",
          "aniket": "4ca4a824eaf06d8011b8d669a5698196e84b5bd6c76f921e713e9a0cc30b0bf6",},
 

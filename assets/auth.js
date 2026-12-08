@@ -31,7 +31,7 @@
   }
 
   window.authReady = new Promise((resolve) => {
-    if (valid(get())) { document.addEventListener("DOMContentLoaded", addLogout); resolve(); return; }
+    if (valid(get())) { window.currentUser = get().split(":")[0]; document.addEventListener("DOMContentLoaded", addLogout); resolve(); return; }
     clear();
     document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.add("locked");
@@ -51,6 +51,7 @@
         const h = await sha256(u + ":" + e.target.p.value);
         if (Object.prototype.hasOwnProperty.call(users, u) && users[u] === h) {
           set(u + ":" + h);
+          window.currentUser = u;
           box.remove();
           document.body.classList.remove("locked");
           addLogout();

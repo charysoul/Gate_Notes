@@ -1,6 +1,6 @@
 // ===== Site settings — edit these =====
 window.SITE = {
-  title: "My PDF Library",          // Shown at the top of the site
+  title: "Kunal's PDF Library",          // Shown at the top of the site
   subtitle: "View-only documents",  // Small line under the title
   watermark: "Notes by Kunal",                    // e.g. "Kunal • Confidential" — faint text over every page ("" = none)
 

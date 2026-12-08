@@ -31,6 +31,8 @@
 (async function () {
   await window.authReady;
   const S = window.SITE || {};
+  // Watermark text = your watermark line from config.js + the signed-in username
+  const WM_TEXT = [S.watermark, window.currentUser].filter(Boolean).join(" • ");
   const params = new URLSearchParams(location.search);
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");
@@ -82,9 +84,9 @@
     div.dataset.n = i;
     div.style.aspectRatio = vp1.width + " / " + vp1.height;
     div.innerHTML = '<canvas></canvas>' +
-      (S.watermark ? '<div class="wm">' + '<span></span>'.repeat(WM_LINES) + '</div>' : "") +
+      (WM_TEXT ? '<div class="wm">' + '<span></span>'.repeat(WM_LINES) + '</div>' : "") +
       '<div class="shield"></div>';
-    if (S.watermark) div.querySelectorAll(".wm span").forEach(sp => (sp.textContent = S.watermark));
+    if (WM_TEXT) div.querySelectorAll(".wm span").forEach(sp => (sp.textContent = WM_TEXT));
     wrap.appendChild(div);
     holders.push(div);
   }

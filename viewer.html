@@ -32,7 +32,8 @@
   await window.authReady;
   const S = window.SITE || {};
   // Watermark text = your watermark line from config.js + the signed-in username
-  const WM_TEXT = [S.watermark, window.currentUser].filter(Boolean).join(" • ");
+  const _wm = S.watermark || "", _u = window.currentUser || "";
+  const WM_TEXT = [_wm, _u ? "viewing by " + _u : ""].filter(Boolean).join(" • ");
   const params = new URLSearchParams(location.search);
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");

@@ -9,6 +9,12 @@
   <script src="assets/protect.js"></script>
   <script src="assets/auth.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    /* Watermark: several equally spaced diagonal lines per page */
+    .page { container-type: inline-size; }
+    .page .wm { flex-direction: column; justify-content: space-around; align-items: center; padding: 6% 0; }
+    .page .wm span { font-size: clamp(11px, 5cqw, 44px); color: rgba(0,0,0,.09); }
+  </style>
 </head>
 <body class="viewer">
   <div class="bar">
@@ -25,9 +31,6 @@
 (async function () {
   await window.authReady;
   const S = window.SITE || {};
-  let who = "";
-  try { const t = localStorage.getItem("pdflib_auth") || sessionStorage.getItem("pdflib_auth") || ""; who = t.split(":")[0]; } catch (e) {}
-  const wmText = who ? "Notes by Kunal • Viewing by " + who : (S.watermark || "");
   const params = new URLSearchParams(location.search);
   const doc = params.get("doc");
   const wrap = document.getElementById("pages");
@@ -62,6 +65,7 @@
 
   document.getElementById("pageInfo").textContent = pdf.numPages + (pdf.numPages === 1 ? " page" : " pages");
 
+  const WM_LINES = Math.max(1, Math.min(8, S.watermarkLines || 4)); // number of diagonal lines per page
   let zoom = 1;               // 1 = fit width (max 900px)
   const rendered = new Map(); // pageNum -> zoom it was drawn at
   const holders = [];
@@ -78,9 +82,9 @@
     div.dataset.n = i;
     div.style.aspectRatio = vp1.width + " / " + vp1.height;
     div.innerHTML = '<canvas></canvas>' +
-      (wmText ? '<div class="wm"><span></span></div>' : "") +
+      (S.watermark ? '<div class="wm">' + '<span></span>'.repeat(WM_LINES) + '</div>' : "") +
       '<div class="shield"></div>';
-    if (wmText) div.querySelector(".wm span").textContent = wmText;
+    if (S.watermark) div.querySelectorAll(".wm span").forEach(sp => (sp.textContent = S.watermark));
     wrap.appendChild(div);
     holders.push(div);
   }
